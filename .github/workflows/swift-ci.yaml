@@ -64,7 +64,7 @@ jobs:
       # Step 4 – Apple
       enable-apple-tests: true
       package-name: "swift-openapi-request-dl-nio"
-      xcode-version: '27.2'
+      xcode-version: '27.3'
       apple-coverage-enabled: true
       apple-tests-matrix: >-
         [{"destination":"platform=iOS Simulator,arch=arm64,name=iPhone 18 Pro,OS=27.2","name":"iOS"},
@@ -96,7 +96,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
       - uses: actions/checkout@v7
       - name: Build OpenAPIRequestDL with the NIOTransport trait disabled
