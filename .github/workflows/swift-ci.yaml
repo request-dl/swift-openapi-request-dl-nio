@@ -9,6 +9,7 @@ on:
       - 'Tests/**'
       - '.swift-format'
       - '.swiftlint.yml'
+      - '.github/workflows/swift-ci.yaml'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
@@ -72,6 +73,9 @@ jobs:
       package-name: "swift-openapi-request-dl-nio"
       xcode-version: '27.3'
       apple-coverage-enabled: true
+      # Xcode's compilation cache for the Apple tests. Pull requests only restore it; a push to
+      # main saves it.
+      apple-tests-compilation-cache-enabled: true
       apple-tests-matrix: >-
         [{"destination":"platform=iOS Simulator,arch=arm64,name=iPhone 18 Pro,OS=27.2","name":"iOS"},
         {"destination":"platform=iOS Simulator,arch=arm64,name=iPad (A16),OS=27.2","name":"iPadOS"},
@@ -105,9 +109,31 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
       - uses: actions/checkout@v7
+      - name: Restore SwiftPM Dependencies
+        id: spm-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.cache/org.swift.swiftpm
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-swiftpm-deps-${{ hashFiles('Package*.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-swiftpm-deps-
       - name: Build OpenAPIRequestDL with the NIOTransport trait disabled
         run: swift build --disable-default-traits --target OpenAPIRequestDL
       - name: Build the Test target with the NIOTransport trait disabled
         run: swift build --disable-default-traits --target OpenAPIRequestDLTests
       - name: Run the test suite with the NIOTransport trait disabled
         run: swift test --disable-default-traits
+      - name: Save SwiftPM Dependencies
+        # Only main writes the cache, as in the reusable workflow.
+        if: >-
+          success() &&
+          github.ref == 'refs/heads/main' &&
+          steps.spm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ~/.cache/org.swift.swiftpm
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ steps.spm-cache.outputs.cache-primary-key }}
