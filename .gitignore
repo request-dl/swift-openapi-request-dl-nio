@@ -12,3 +12,4 @@ DerivedData/
 
 .swiftpm
 Package.resolved
+artifacts/
