@@ -50,7 +50,7 @@ public struct RequestDLClientTransport: ClientTransport {
 
     // MARK: - Inits
 
-    /// Instancia o `RequestDLClientTransport`.
+    /// Initializes a `RequestDLClientTransport` with no additional properties.
     public init() {
         self.init(content: EmptyProperty.init)
     }
